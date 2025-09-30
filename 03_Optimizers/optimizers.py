@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 class Optimizer(ABC):
     @abstractmethod
     def apply_one_step_update(self, params, grads):
-        raise NotImplementedError("use a specific optimizer") # best practice - protocol
+        raise NotImplementedError("Subclasses must implement apply_one_step_update method")
 
     @abstractmethod
     def get_abc(self):
@@ -78,7 +78,7 @@ class Adam(Optimizer):
         self.beta2 = beta2
         self.epsilon = epsilon
         self.velocity = {}
-        self.sum_of_squared_gradients = {}
+        self.exp_avg_sq_grad = {}
         self.t = 0
 
     def apply_one_step_update(self, params, grads):
@@ -92,8 +92,8 @@ class Adam(Optimizer):
             self.sum_of_squared_gradients[value] = self.beta2 * self.sum_of_squared_gradients[value] + (1 - self.beta2) * grads[value] ** 2
 
             velocity_bias_correction = self.velocity[value] / (1 - self.beta1 ** self.t)
-            sum_of_squared_gradients_correction = self.sum_of_squared_gradients[value] / (1 - self.beta2 ** self.t)
-            params[value] -= self.learning_rate * velocity_bias_correction / (np.sqrt(sum_of_squared_gradients_correction) + self.epsilon)
+            exp_avg_sq_gradients_correction = self.exp_avg_sq_grad[value] / (1 - self.beta2 ** self.t)
+            params[value] -= self.learning_rate * velocity_bias_correction / (np.sqrt(exp_avg_sq_gradients_correction) + self.epsilon)
 
     def get_abc(self):
         return "Adam Optimizer"
