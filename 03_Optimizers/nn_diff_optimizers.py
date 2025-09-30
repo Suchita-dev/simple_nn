@@ -14,10 +14,7 @@ class SimpleNeuralNetwork:
         self.Weight_hid_layer = np.random.randn(input_size, hidden_size) * 0.1
         self.bias_hid_layer = np.zeros((1, hidden_size))
         self.Weight_output_layer = np.random.randn(hidden_size, output_size) * 0.1
-        self.bias_output_layer = np.zeros((1, output_size))
-
-        optimizer_1 = Optimizer()  # Example usage of the new method
-        
+        self.bias_output_layer = np.zeros((1, output_size))        
 
         # Choose optimizer
         if optimizer == "sgd":
@@ -34,7 +31,6 @@ class SimpleNeuralNetwork:
             raise ValueError("Unknown optimizer")
         print("Optimizer:", self.optimizer)
         
-        optimizer_1.get_abc()  # Example usage of the new method
 
     def sigmoid(self, x):
         return 1 / (1 + np.exp(-x))
