@@ -3,6 +3,23 @@ from optimizers import SGD, Momentum, Adagrad, RMSprop, Adam, Optimizer
 
 
 class SimpleNeuralNetwork:
+    """
+    A simple feedforward neural network with one hidden layer.
+
+    Limitations:
+    - Only supports a single hidden layer (not a deep network).
+    - Uses sigmoid activation for both hidden and output layers.
+    - Suitable for small regression or binary classification tasks.
+
+    Parameters:
+        input_size (int): Number of input features.
+        hidden_size (int): Number of neurons in the hidden layer.
+        output_size (int): Number of output neurons.
+        optimizer (str): Optimizer to use ('sgd', 'momentum', 'adagrad', 'rmsprop', 'adam').
+        learning_rate (float): Learning rate for the optimizer.
+        beta1, beta2, epsilon: Optimizer-specific hyperparameters.
+    """
+
     def __init__(self, input_size, hidden_size, output_size,
                  optimizer="sgd",
                  learning_rate=0.01,
@@ -91,7 +108,7 @@ class SimpleNeuralNetwork:
             self.update_parameters()
             if verbose and epoch % verbose == 0:
                 loss = np.mean((output - y) ** 2)
-                print(f"Epoch {epoch}, Loss: {loss:6f}")
+                print(f"Epoch {epoch}, Loss: {loss:.6f}")
 
 ## Example
 if __name__ == "__main__":
