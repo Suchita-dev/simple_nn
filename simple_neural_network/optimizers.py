@@ -4,11 +4,11 @@ from abc import ABC, abstractmethod
 class Optimizer(ABC):
     @abstractmethod
     def apply_one_step_update(self, params, grads):
-        raise NotImplementedError("Subclasses must implement apply_one_step_update method")
-
-    @abstractmethod
-    def get_abc(self):
+        # raise NotImplementedError("Subclasses must implement apply_one_step_update method")
         pass
+    # @abstractmethod
+    # def get_abc(self):
+    #     pass
     
 
 class SGD(Optimizer):
@@ -18,9 +18,6 @@ class SGD(Optimizer):
     def apply_one_step_update(self, params, grads):
         for value in params:
             params[value] -= self.learning_rate * grads[value]
-    
-    def get_abc(self):
-        return "SGD Optimizer"
 
 class Momentum(Optimizer):
     def __init__(self, learning_rate=0.01, beta=0.9):
@@ -35,9 +32,6 @@ class Momentum(Optimizer):
             self.velocity[value] = self.beta * self.velocity[value] + (1 - self.beta) * grads[value]
             params[value] -= self.learning_rate * self.velocity[value]
 
-    def get_abc(self):
-        return "Momentum Optimizer"
-
 class Adagrad(Optimizer):
     def __init__(self, learning_rate=0.01, epsilon=1e-8):
         self.learning_rate = learning_rate
@@ -50,9 +44,6 @@ class Adagrad(Optimizer):
                 self.sum_of_squared_gradients[value] = np.zeros_like(params[value])
             self.sum_of_squared_gradients[value] += grads[value] ** 2
             params[value] -= self.learning_rate * grads[value] / (np.sqrt(self.sum_of_squared_gradients[value]) + self.epsilon)
-
-    def get_abc(self):
-        return "Adagrad Optimizer"
 
 class RMSprop(Optimizer):
     def __init__(self, learning_rate=0.01, beta=0.9, epsilon=1e-8):
@@ -67,9 +58,6 @@ class RMSprop(Optimizer):
                 self.expo_weighted_avg_squared_gradients[value] = np.zeros_like(params[value])
             self.expo_weighted_avg_squared_gradients[value] = self.beta * self.expo_weighted_avg_squared_gradients[value] + (1 - self.beta) * grads[value] ** 2
             params[value] -= self.learning_rate * grads[value] / (np.sqrt(self.expo_weighted_avg_squared_gradients[value]) + self.epsilon)
-
-    def get_abc(self):
-        return "RMSprop Optimizer"
 
 class Adam(Optimizer):
     def __init__(self, learning_rate=0.001, beta1=0.9, beta2=0.999, epsilon=1e-8):
@@ -94,9 +82,6 @@ class Adam(Optimizer):
             velocity_bias_correction = self.velocity[value] / (1 - self.beta1 ** self.t)
             exp_avg_sq_gradients_correction = self.exp_avg_sq_grad[value] / (1 - self.beta2 ** self.t)
             params[value] -= self.learning_rate * velocity_bias_correction / (np.sqrt(exp_avg_sq_gradients_correction) + self.epsilon)
-
-    def get_abc(self):
-        return "Adam Optimizer"
     
 def create_optimizer(name, learning_rate=0.01, beta1=0.9, beta2=0.999, epsilon=1e-8):
     name = str(name).lower()
@@ -110,4 +95,4 @@ def create_optimizer(name, learning_rate=0.01, beta1=0.9, beta2=0.999, epsilon=1
         return RMSprop(learning_rate=learning_rate, beta=beta2, epsilon=epsilon)
     if name == "adam":
         return Adam(learning_rate=learning_rate, beta1=beta1, beta2=beta2, epsilon=epsilon)
-    raise ValueError(f"Unknown optimizer: {name}")
+    # raise ValueError(f"Unknown optimizer: {name}")

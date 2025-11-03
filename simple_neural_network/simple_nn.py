@@ -1,6 +1,6 @@
 import numpy as np
 from .optimizers import create_optimizer
-
+from tqdm.auto import tqdm
 
 class SimpleNeuralNetwork:
     """
@@ -56,33 +56,15 @@ class SimpleNeuralNetwork:
         
 
     def sigmoid(self, x):
-        """
-        Sigmoid activation function.
-        Args:
-            x (np.ndarray): Input array.
-        Returns:
-            np.ndarray: Output after applying sigmoid.
-        """
+
         return 1 / (1 + np.exp(-x))
 
     def sigmoid_derivative(self, x):
-        """
-        Derivative of the sigmoid function.
-        Args:
-            x (np.ndarray): Input array.
-        Returns:
-            np.ndarray: Derivative values.
-        """
+
         return x * (1 - x)
 
     def forward_pass(self, X):
-        """
-        Perform a forward pass through the network.
-        Args:
-            X (np.ndarray): Input data.
-        Returns:
-            np.ndarray: Output layer activations.
-        """
+
         self.hid_layer_input = np.dot(X, self.weight_hid_layer) + self.bias_hid_layer
         self.hid_layer_act_output = self.sigmoid(self.hid_layer_input)
         self.output_layer_input = np.dot(self.hid_layer_act_output, self.weight_output_layer) + self.bias_output_layer
@@ -90,12 +72,7 @@ class SimpleNeuralNetwork:
         return self.output_layer_act_output
 
     def backward_pass(self, X, y):
-        """
-        Perform a backward pass and compute gradients for all parameters.
-        Args:
-            X (np.ndarray): Input data.
-            y (np.ndarray): Target values.
-        """
+
         no_of_sample = y.shape[0]
 
         prediction_error = self.output_layer_act_output - y
@@ -119,9 +96,7 @@ class SimpleNeuralNetwork:
         }
 
     def update_parameters(self):
-        """
-        Update network parameters using the selected optimizer.
-        """
+
         params = {
             "weight_hid_layer": self.weight_hid_layer,
             "bias_hid_layer": self.bias_hid_layer,
@@ -135,15 +110,7 @@ class SimpleNeuralNetwork:
         self.bias_output_layer = params["bias_output_layer"]
 
     def fit(self, X, y, epochs=1000, verbose=100):
-        """
-        Train the neural network on data X and targets y.
 
-        Args:
-            X (np.ndarray): Training data.
-            y (np.ndarray): Target values.
-            epochs (int): Number of training epochs.
-            verbose (int): Print loss every 'verbose' epochs if > 0.
-        """
         for epoch in range(epochs):
             output = self.forward_pass(X)
             self.backward_pass(X, y)
@@ -152,26 +119,24 @@ class SimpleNeuralNetwork:
                 loss = np.mean((output - y) ** 2)
                 print(f"Epoch {epoch}, Loss: {loss:.6f}")
 
-    def score(self, X, y):
-        """
-        Returns mean squared error on the given data.
+        pbar = tqdm(range(epochs), desc="Training", unit="epoch")
+        for epoch in pbar:
+            output = self.forward_pass(X)
+            self.backward_pass(X, y)
+            self.update_parameters()
+            loss = np.mean((output - y) ** 2)
+            try:
+                pbar.set_postfix({"loss": f"{loss:.6f}"})
+            except Exception:
+                pass
+            if verbose and epoch % verbose == 0:
+               pbar.write(f"Epoch {epoch}, Loss: {loss:.6f}")
 
-        Args:
-            X (np.ndarray): Input data.
-            y (np.ndarray): True target values.
-        Returns:
-            float: Mean squared error.
-        """
+    def score(self, X, y):
+
         y_pred = self.predict(X)
         return np.mean((y_pred - y) ** 2)
 
     def predict(self, X):
-        """
-        Predict output for new data X.
 
-        Args:
-            X (np.ndarray): Input data.
-        Returns:
-            np.ndarray: Predicted outputs.
-        """
         return self.forward_pass(X)
