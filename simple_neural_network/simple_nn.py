@@ -1,5 +1,5 @@
 import numpy as np
-from .optimizers import SGD, Momentum, Adagrad, RMSprop, Adam, Optimizer
+from .optimizers import create_optimizer
 
 
 class SimpleNeuralNetwork:
@@ -39,24 +39,19 @@ class SimpleNeuralNetwork:
         """
 
         # Initialize Weights and biases
-        self.Weight_hid_layer = np.random.randn(input_size, hidden_size) * 0.1
+        self.weight_hid_layer = np.random.randn(input_size, hidden_size) * 0.1
         self.bias_hid_layer = np.zeros((1, hidden_size))
-        self.Weight_output_layer = np.random.randn(hidden_size, output_size) * 0.1
+        self.weight_output_layer = np.random.randn(hidden_size, output_size) * 0.1
         self.bias_output_layer = np.zeros((1, output_size))        
 
-        # Choose optimizer
-        if optimizer == "sgd":
-            self.optimizer = SGD(learning_rate=learning_rate)
-        elif optimizer == "momentum":
-            self.optimizer = Momentum(learning_rate=learning_rate, beta=beta1)
-        elif optimizer == "adagrad":
-            self.optimizer = Adagrad(learning_rate=learning_rate, epsilon=epsilon)
-        elif optimizer == "rmsprop":
-            self.optimizer = RMSprop(learning_rate=learning_rate, beta=beta2, epsilon=epsilon)
-        elif optimizer == "adam":
-            self.optimizer = Adam(learning_rate=learning_rate, beta1=beta1, beta2=beta2, epsilon=epsilon)
-        else:
-            raise ValueError("Unknown optimizer")
+        # Choose optimizerI would refactor this such that there is a different function for this. Instead of it being in the body of this class,
+        self.optimizer = create_optimizer(
+            optimizer,
+            learning_rate=learning_rate,
+            beta1=beta1,
+            beta2=beta2,
+            epsilon=epsilon,
+        )
         print("Optimizer:", self.optimizer)
         
 
@@ -80,7 +75,6 @@ class SimpleNeuralNetwork:
         """
         return x * (1 - x)
 
-    # Forward Pass
     def forward_pass(self, X):
         """
         Perform a forward pass through the network.
@@ -89,13 +83,12 @@ class SimpleNeuralNetwork:
         Returns:
             np.ndarray: Output layer activations.
         """
-        self.hid_layer_input = np.dot(X, self.Weight_hid_layer) + self.bias_hid_layer
+        self.hid_layer_input = np.dot(X, self.weight_hid_layer) + self.bias_hid_layer
         self.hid_layer_act_output = self.sigmoid(self.hid_layer_input)
-        self.output_layer_input = np.dot(self.hid_layer_act_output, self.Weight_output_layer) + self.bias_output_layer
+        self.output_layer_input = np.dot(self.hid_layer_act_output, self.weight_output_layer) + self.bias_output_layer
         self.output_layer_act_output = self.sigmoid(self.output_layer_input)
         return self.output_layer_act_output
 
-    # Backward Pass
     def backward_pass(self, X, y):
         """
         Perform a backward pass and compute gradients for all parameters.
@@ -109,19 +102,19 @@ class SimpleNeuralNetwork:
 
         diff_output_layer_act_output = prediction_error * self.sigmoid_derivative(self.output_layer_act_output)
         
-        grad_Weight_output_layer = (1/no_of_sample) * np.dot(self.hid_layer_act_output.T, diff_output_layer_act_output)
+        grad_weight_output_layer = (1/no_of_sample) * np.dot(self.hid_layer_act_output.T, diff_output_layer_act_output)
         grad_bias_output_layer = (1/no_of_sample) * np.sum(diff_output_layer_act_output, axis=0, keepdims=True)
 
-        diff_hid_layer_act_output = np.dot(diff_output_layer_act_output, self.Weight_output_layer.T)
+        diff_hid_layer_act_output = np.dot(diff_output_layer_act_output, self.weight_output_layer.T)
         diff_hid_layer_input = diff_hid_layer_act_output * self.sigmoid_derivative(self.hid_layer_act_output)
         
-        grad_Weights_hid_layer = (1/no_of_sample) * np.dot(X.T, diff_hid_layer_input)
+        grad_weight_hid_layer = (1/no_of_sample) * np.dot(X.T, diff_hid_layer_input)
         grad_bias_hid_layer = (1/no_of_sample) * np.sum(diff_hid_layer_input, axis=0, keepdims=True)
 
         self.grads = {
-            "Weight_hid_layer": grad_Weights_hid_layer,
+            "weight_hid_layer": grad_weight_hid_layer,
             "bias_hid_layer": grad_bias_hid_layer,
-            "Weight_output_layer": grad_Weight_output_layer,
+            "weight_output_layer": grad_weight_output_layer,
             "bias_output_layer": grad_bias_output_layer
         }
 
@@ -130,18 +123,17 @@ class SimpleNeuralNetwork:
         Update network parameters using the selected optimizer.
         """
         params = {
-            "Weight_hid_layer": self.Weight_hid_layer,
+            "weight_hid_layer": self.weight_hid_layer,
             "bias_hid_layer": self.bias_hid_layer,
-            "Weight_output_layer": self.Weight_output_layer,
+            "weight_output_layer": self.weight_output_layer,
             "bias_output_layer": self.bias_output_layer
         }
         self.optimizer.apply_one_step_update(params, self.grads)
-        self.Weight_hid_layer = params["Weight_hid_layer"]
+        self.weight_hid_layer = params["weight_hid_layer"]
         self.bias_hid_layer = params["bias_hid_layer"]
-        self.Weight_output_layer = params["Weight_output_layer"]
+        self.weight_output_layer = params["weight_output_layer"]
         self.bias_output_layer = params["bias_output_layer"]
 
-    # Model training loop
     def fit(self, X, y, epochs=1000, verbose=100):
         """
         Train the neural network on data X and targets y.

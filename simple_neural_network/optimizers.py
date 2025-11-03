@@ -86,10 +86,10 @@ class Adam(Optimizer):
         for value in params:
             if value not in self.velocity:
                 self.velocity[value] = np.zeros_like(params[value])
-            if value not in self.sum_of_squared_gradients:
-                self.sum_of_squared_gradients[value] = np.zeros_like(params[value])
+            if value not in self.exp_avg_sq_grad:
+                self.exp_avg_sq_grad[value] = np.zeros_like(params[value])
             self.velocity[value] = self.beta1 * self.velocity[value] + (1 - self.beta1) * grads[value]
-            self.sum_of_squared_gradients[value] = self.beta2 * self.sum_of_squared_gradients[value] + (1 - self.beta2) * grads[value] ** 2
+            self.exp_avg_sq_grad[value] = self.beta2 * self.exp_avg_sq_grad[value] + (1 - self.beta2) * grads[value] ** 2
 
             velocity_bias_correction = self.velocity[value] / (1 - self.beta1 ** self.t)
             exp_avg_sq_gradients_correction = self.exp_avg_sq_grad[value] / (1 - self.beta2 ** self.t)
@@ -97,3 +97,17 @@ class Adam(Optimizer):
 
     def get_abc(self):
         return "Adam Optimizer"
+    
+def create_optimizer(name, learning_rate=0.01, beta1=0.9, beta2=0.999, epsilon=1e-8):
+    name = str(name).lower()
+    if name == "sgd":
+        return SGD(learning_rate=learning_rate)
+    if name == "momentum":
+        return Momentum(learning_rate=learning_rate, beta=beta1)
+    if name == "adagrad":
+        return Adagrad(learning_rate=learning_rate, epsilon=epsilon)
+    if name == "rmsprop":
+        return RMSprop(learning_rate=learning_rate, beta=beta2, epsilon=epsilon)
+    if name == "adam":
+        return Adam(learning_rate=learning_rate, beta1=beta1, beta2=beta2, epsilon=epsilon)
+    raise ValueError(f"Unknown optimizer: {name}")
